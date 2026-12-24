@@ -1,47 +1,13 @@
+# Without index: every query checks all records
 
-def linear_search(employees, column, value):
-    comparisons = 0
-
-    for employee in employees:
-        comparisons += 1
-
-        if employee[column] == value:
-            return employee, comparisons
-          # Assuming we want to stop after finding the first match
-
-    return None, comparisons
+def linear_search(employees, emp_id):
+    return [e for e in employees if e["Employee_ID"] == emp_id]
 
 
-def range_search(employees, column, start, end):
-    results = []
-    comparisons = 0
-
-    for employee in employees:
-        comparisons += 1
-
-        if start <= employee[column] <= end:
-            results.append(employee)
-
-    return results, comparisons
+def linear_range(employees, low, high):
+    return [e for e in employees if low <= e["Employee_ID"] <= high]
 
 
-
-def multi_condition_search(employees, conditions, operator="AND"):
-    results = []
-    comparisons = 0
-
-    for employee in employees:
-        comparisons += 1
-
-        checks = [
-            employee[column] == value
-            for column, value in conditions.items()
-        ]
-
-        if operator == "AND" and all(checks):
-            results.append(employee)
-
-        elif operator == "OR" and any(checks):
-            results.append(employee)
-
-    return results, comparisons
+def multi_condition(employees, conditions):
+    return [e for e in employees
+            if all(e[col] == val for col, val in conditions.items())]
