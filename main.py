@@ -1,4 +1,5 @@
 # Team: Motaz Ayoub, Jamil Hussien, Mohammed Alqasim, Mohammed Eyad
+import random
 import timeit
 from copy import deepcopy
 from pathlib import Path
@@ -122,6 +123,17 @@ def insert_employee():
     tree.print_tree()
 
 
+def random_experiment():
+    all_ids = [e["Employee_ID"] for e in employees]
+    ids = random.choices(all_ids, k=TRIALS)     # same list for both methods
+    print("Random IDs:", ids)
+
+    linear = timeit.timeit(lambda: [linear_search(employees, i) for i in ids], number=1)
+    btree = timeit.timeit(lambda: [tree.search(i) for i in ids], number=1)
+    print(f"Average of {TRIALS} random searches -> "
+          f"Linear: {linear / TRIALS:.8f}s | B-Tree: {btree / TRIALS:.8f}s")
+
+
 employees = load_employees()
 tree = BTree(order=ask_int("B-Tree order m (3 or 4): ", minimum=3))
 for e in employees:
@@ -129,11 +141,12 @@ for e in employees:
 print("Total Employees:", len(employees))
 
 actions = {"1": exact_query, "2": range_query, "3": multi_query,
-           "4": insert_employee, "5": tree.print_tree}
+           "4": insert_employee, "5": tree.print_tree,
+           "6": random_experiment}
 
 while True:
     print("\n1) Exact search  2) Range search  3) Multi-condition"
-          "  4) Insert  5) Show tree  0) Exit")
+          "  4) Insert  5) Show tree  6) Random test  0) Exit")
     choice = input("Choose: ").strip()
     if choice == "0":
         break
