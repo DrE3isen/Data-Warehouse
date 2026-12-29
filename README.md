@@ -1,10 +1,14 @@
 # B-Tree Indexing for Employee Records
 
-![Status](https://img.shields.io/badge/status-course_project-blue)
+![Status](https://img.shields.io/badge/status-frontend_development-blue)
 ![Database](https://img.shields.io/badge/topic-data_warehousing-orange)
 ![Language](https://img.shields.io/badge/implementation-Python-yellow)
+![Frontend](https://img.shields.io/badge/frontend-React-61DAFB)
+![Build](https://img.shields.io/badge/build-Vite-646CFF)
 
-A data warehousing course project that explores **B-Tree indexing** on a large employee dataset. The project compares indexed searching with linear scanning and demonstrates exact lookup, range search, multi-condition filtering, dynamic insertion, and B-Tree performance characteristics.
+A Data Warehousing course project that explores **B-Tree indexing** using an employee dataset. The project demonstrates and compares indexed searching with traditional linear scanning through an interactive web application.
+
+The system is designed to demonstrate exact key lookup, range search, multi-condition filtering, dynamic insertion, B-Tree visualization, and performance evaluation.
 
 **Course:** Data Warehouse (151002350)  
 **University:** The Hashemite University - Prince Al-Hussein Bin Abdullah II Faculty for Information Technology  
@@ -18,11 +22,14 @@ A data warehousing course project that explores **B-Tree indexing** on a large e
 - [Overview](#overview)
 - [Project Goals](#project-goals)
 - [Dataset](#dataset)
+- [System Features](#system-features)
 - [Required Operations](#required-operations)
+- [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Running the Project](#running-the-project)
+- [Frontend Setup](#frontend-setup)
+- [Backend Integration](#backend-integration)
 - [Performance Evaluation](#performance-evaluation)
+- [Development Status](#development-status)
 - [Deliverables](#deliverables)
 - [References and Resources](#references-and-resources)
 
@@ -30,34 +37,47 @@ A data warehousing course project that explores **B-Tree indexing** on a large e
 
 ## Overview
 
-The employee collection is indexed using **Employee_ID** as the primary search key. A B-Tree organizes records and supporting pointers so that lookups, range queries, and insertions can be performed without scanning the complete dataset.
+The project focuses on implementing and understanding **B-Tree indexing** over employee records using `Employee_ID` as the primary search key.
 
-The project compares:
+A B-Tree organizes indexed keys in a balanced multi-level structure, allowing efficient exact searches, range queries, and dynamic insertions.
 
-| Method | Search behavior | Expected cost |
+The project also compares B-Tree indexing against traditional Linear Scan searching.
+
+Two searching approaches are included:
+
+| Method | Search Behavior | Expected Complexity |
 |---|---|---|
-| B-Tree index | Traverse from the root using key comparisons | Approximately logarithmic in the number of indexed keys |
-| Linear scan | Inspect every employee record until matches are found | Linear in the number of records |
+| B-Tree Indexing | Traverses a balanced tree using key comparisons | O(log N) |
+| Linear Scan | Examines employee records sequentially | O(N) |
 
-The implementation should report both result correctness and execution cost, including page or node visits where possible.
+The project includes a web-based interface that allows users to explore these algorithms and their operations through an interactive dashboard.
+
+---
 
 ## Project Goals
 
-- Design a B-Tree with configurable node order or degree.
-- Construct the index from the employee dataset.
+- Design and implement a B-Tree with configurable order.
+- Construct a B-Tree index from the employee dataset.
 - Demonstrate balanced insertion and node splitting.
-- Execute exact, range, and multi-condition queries.
-- Insert a new employee dynamically and update the index.
-- Compare B-Tree search against linear scan.
-- Analyze tree height, node utilization, fan-out, and disk-I/O behavior.
+- Perform exact key lookup operations.
+- Perform range searches using ordered traversal.
+- Execute multi-condition employee filtering.
+- Demonstrate dynamic employee insertion.
+- Visualize the B-Tree structure and search traversal.
+- Compare B-Tree indexing with Linear Scan.
+- Analyze tree height, node utilization, fan-out, and estimated disk I/O behavior.
+
+---
 
 ## Dataset
 
-The source workbook is stored at:
+The project uses an Excel workbook containing employee records and additional B-Tree analysis sheets.
 
-[`assets/BTree_Indexing_Employee_Dataset-v2 (1).xlsx`](assets/BTree_Indexing_Employee_Dataset-v2%20(1).xlsx)
+**Dataset location:**
 
-The workbook contains:
+`assets/BTree_Indexing_Employee_Dataset-v2 (1).xlsx`
+
+### Workbook Sheets
 
 | Sheet | Purpose |
 |---|---|
@@ -65,60 +85,138 @@ The workbook contains:
 | `BTree_Order_Analysis` | B-Tree order and structural analysis |
 | `Summary_&_Dashboard` | Summary metrics and dashboard content |
 
-The main dataset sheet provides approximately **50,000 unique employee search keys**. Employee IDs are in the range **100001-150000** and are inserted in an intentionally unsorted order.
+The main dataset contains approximately **50,000 unique employee records**.
+
+Employee IDs range from **100001 to 150000** and are intentionally stored in an unsorted order.
 
 ### Employee Record Schema
 
-| Field | Example | Description |
-|---|---:|---|
-| `Record_Ptr` | `R00001` | Pointer or row identifier |
-| `Employee_ID` | `109927` | Unique primary search key |
-| `Full_Name` | `Seba Shatnawi` | Employee name |
-| `Department` | `Sales` | Employee department |
-| `Nationality` | `Jordanian` | Employee nationality |
-| `Gender` | `F` | Employee gender |
-| `Hire_Date` | `2025-12-19` | Date of hire |
-| `Salary_JOD` | `1610` | Monthly salary in Jordanian Dinars |
-| `Performance_Score` | `86` | Employee performance score |
+| Field | Description |
+|---|---|
+| `Record_Ptr` | Record pointer or row identifier |
+| `Employee_ID` | Unique employee search key |
+| `Full_Name` | Employee full name |
+| `Department` | Employee department |
+| `Nationality` | Employee nationality |
+| `Gender` | Employee gender |
+| `Hire_Date` | Employee hire date |
+| `Salary_JOD` | Monthly salary in Jordanian Dinars |
+| `Performance_Score` | Employee performance score |
+
+---
+
+## System Features
+
+The application provides a centralized interface for exploring employee search algorithms and database indexing concepts.
+
+### 1. Landing Page
+
+A dedicated entry page introducing the B-Tree Indexing project.
+
+It provides:
+- Project introduction.
+- Main navigation.
+- Entry point to the application.
+
+### 2. Algorithm Selection
+
+Users can choose between two searching approaches:
+
+**Linear Scan**
+- Traditional sequential searching.
+- Examines records one by one.
+- Does not require a separate search index.
+
+**B-Tree Indexing**
+- Uses a balanced tree structure.
+- Maintains sorted search keys.
+- Supports efficient exact searches, range searches, and dynamic insertion.
+
+### 3. Operations Selection
+
+After selecting an algorithm, users can access the relevant operations.
+
+**Linear Scan Operations:**
+- Exact Search.
+- Range Search.
+- Multi-Condition Search.
+
+**B-Tree Operations:**
+- Exact Key Lookup.
+- Range Scan.
+- Multi-Condition Search.
+- Dynamic Insertion.
+- B-Tree Visualization.
+
+### 4. B-Tree Visualization
+
+A dedicated interface for displaying the B-Tree structure.
+
+The planned visualization includes:
+- Root and internal nodes.
+- Leaf nodes.
+- Search keys.
+- Parent-child relationships.
+- Search traversal highlighting.
+- Updated tree structure after insertion.
+
+### 5. Performance Comparison
+
+A dedicated interface for comparing Linear Scan and B-Tree Indexing.
+
+The comparison is designed to include:
+- Execution time.
+- Number of comparisons.
+- Records examined.
+- B-Tree node visits.
+- Search operation results.
+- Performance charts.
+
+### 6. Employee Dataset Interface
+
+A structured interface for displaying employee records and their attributes.
+
+It is designed to support employee browsing, searching, and filtering.
+
+---
 
 ## Required Operations
 
 ### 1. Exact Key Lookup
 
-Retrieve the employee whose `Employee_ID` is `115`, or clearly document that this is an example ID and does not exist in the workbook's actual `100001-150000` key range.
+Retrieve the employee whose `Employee_ID` is `115`, or document that the example key does not exist in the actual dataset.
 
-The result should include:
+The operation should report:
 
-- The B-Tree path or nodes visited.
-- The tree level visited.
-- The matching record, if present.
-- Execution time and the number of node visits.
+- Visited B-Tree nodes.
+- Traversal levels.
+- Matching employee record.
+- Execution time.
+- Number of node visits.
 
 ### 2. Range Scan
 
-Retrieve all employees with:
+Retrieve employee records satisfying:
 
-```text
-112 <= Employee_ID <= 116
-```
+`112 <= Employee_ID <= 116`
 
-As with the exact lookup example, use these IDs if they appear in an available follow-up dataset or adjusted assignment sample. For the provided workbook, this range should return no records unless it is intentionally adapted for a smaller dataset.
+The implementation should locate the starting key and traverse subsequent keys in sorted order.
 
-The implementation should find the start of the range, then traverse successor keys in sorted order.
+The provided workbook uses IDs from `100001` to `150000`, so the assignment example must be adapted or clearly identified as an example.
 
 ### 3. Multi-Condition Search
 
-Filter the dataset for employees who satisfy all of the following conditions:
+Filter employee records using all the following conditions:
 
 - `Nationality = Jordanian`
 - `Gender = M`
 - `Department = HR`
 
-Report matching records and the number of records examined.
+Display the matching records and the number of records examined.
 
 ### 4. Dynamic Insertion
 
-Insert a new employee with the following data:
+Insert a new employee with the following information:
 
 | Field | Value |
 |---|---|
@@ -128,141 +226,265 @@ Insert a new employee with the following data:
 | `Nationality` | `Jordanian` |
 | `Gender` | `M` |
 
-Before insertion, verify whether the supplied key range permits this record. If key `120` is outside the workbook range, add it explicitly as a demonstration record rather than silently mixing it into the 100001-150000 dataset.
+Before insertion, verify the key range and check for duplicate IDs.
+
+Since `120` is outside the workbook's employee ID range, it should be treated as a separate demonstration record unless the assignment dataset is adapted.
 
 After insertion:
-
-- Split nodes when required.
-- Preserve B-Tree balance.
-- Print or visualize the updated structure.
-- Confirm that the inserted key can be found.
+- Maintain B-Tree balance.
+- Perform node splitting when necessary.
+- Display the updated tree.
+- Verify that the inserted employee can be found.
 
 ### 5. Performance Comparison
 
-Measure and compare:
+Compare the execution of equivalent operations using Linear Scan and B-Tree Indexing.
 
+Measurements should include:
 - Exact lookup time.
 - Range query time.
-- Linear scan time.
+- Number of comparisons.
+- Records examined.
 - B-Tree node visits.
 - Tree height.
-- Node occupancy and utilization.
-- Estimated disk blocks or page reads.
-- The effect of B-Tree order and fan-out.
 
-> Run benchmarks several times and report averages rather than a single timing result.
+Benchmarks should use repeated measurements and report averages.
+
+---
+
+## Technology Stack
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| React | User interface development |
+| Vite | Development server and build tool |
+| Tailwind CSS | Styling and responsive layouts |
+| Lucide React | Interface icons |
+| Framer Motion | Animations and transitions |
+| Recharts | Data visualization and charts |
+
+### Backend
+
+The planned backend will use Python to execute the existing searching and indexing algorithms.
+
+A REST API layer will connect the React frontend with the Python implementation.
+
+### Dataset and Data Processing
+
+- Python.
+- Pandas.
+- OpenPyXL.
+- Excel workbook.
+
+---
 
 ## Project Structure
 
-The repository currently contains the README and project assets. A suggested implementation layout is:
+The repository contains the frontend application and project assets.
+
+The following represents the intended overall architecture:
 
 ```text
 warehouse_project/
+│
 ├── assets/
 │   ├── DW Project Fall 2026 2027.pdf
 │   └── BTree_Indexing_Employee_Dataset-v2 (1).xlsx
-├── src/
-│   ├── btree.py
-│   ├── data_loader.py
-│   ├── queries.py
-│   └── main.py
+│
+├── btree-frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
+│
+├── backend/                 # Planned
+│   ├── src/
+│   │   ├── btree.py
+│   │   ├── data_loader.py
+│   │   ├── queries.py
+│   │   └── main.py
+│   └── requirements.txt
+│
 ├── tests/
 │   └── test_btree.py
-├── README.md
-└── requirements.txt
+│
+└── README.md
 ```
 
-The `src/` and `tests/` directories can be created as the implementation is developed.
+The structure above describes the intended organization. Individual files and directories may vary as development progresses.
 
-## Getting Started
+---
+
+## Frontend Setup
 
 ### Prerequisites
 
-- Python 3.11 or later
-- Conda or a standard Python virtual environment
-- The dataset workbook in [`assets/`](assets/)
+- Node.js (LTS recommended).
+- npm.
+- Visual Studio Code or another code editor.
 
-### Conda Setup
-
-```bash
-conda create -n warehouse_env python=3.12 -y
-conda activate warehouse_env
-```
-
-### Virtual Environment Setup
+### 1. Navigate to the Frontend Directory
 
 ```bash
-python -m venv .venv
+cd btree-frontend
 ```
 
-Activate the environment on Windows:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Install dependencies once `requirements.txt` is added:
+### 2. Install Dependencies
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+npm install
 ```
 
-For workbook access, a typical dependency is:
+### 3. Start the Development Server
 
 ```bash
-python -m pip install openpyxl
+npm run dev
 ```
 
-## Running the Project
+### 4. Open the Application
 
-The repository does not yet include an executable entry point. Once `src/main.py` is implemented, the project can be run with:
+Open the local URL displayed in the terminal, typically:
+
+```text
+http://localhost:5173/
+```
+
+### 5. Create a Production Build
 
 ```bash
-python src/main.py
+npm run build
 ```
 
-A useful CLI should accept at least:
+To preview the production build locally:
 
 ```bash
-python src/main.py --order 4
-python src/main.py --order 4 --benchmark
-python src/main.py --order 4 --export results.csv
+npm run preview
 ```
+
+---
+
+## Backend Integration
+
+The frontend and backend are intended to communicate through REST API endpoints.
+
+The frontend includes an API service layer at:
+
+`src/services/api.js`
+
+This file defines the expected API integration points for the future Python backend.
+
+The backend integration will provide actual execution of:
+
+- Linear Scan searches.
+- B-Tree exact lookups.
+- B-Tree range searches.
+- Multi-condition filtering.
+- Dynamic insertion.
+- B-Tree structure retrieval.
+- Performance benchmarking.
+
+The existing Python algorithms should be reused rather than independently reimplemented in the frontend.
+
+**Current limitation:** The frontend currently uses sample or placeholder data for operations, tree visualization, and performance results. These values must not be interpreted as actual algorithm execution or benchmark measurements.
+
+---
 
 ## Performance Evaluation
 
-When reporting results, include:
+The final performance evaluation will compare both searching methods using the same employee dataset and equivalent query conditions.
 
-1. B-Tree order and minimum key capacity.
-2. Number of employee records and unique keys.
-3. Tree height after full construction.
+The evaluation should include:
+
+1. B-Tree order.
+2. Number of employee records.
+3. Tree height.
 4. Number of node splits.
-5. Node utilization after construction.
-6. Nodes visited by each lookup.
-7. Average and warm-cache timing results.
-8. Linear-scan and B-Tree result counts.
-9. A short explanation of surprising or inconsistent timing.
+5. Node utilization.
+6. Number of nodes visited.
+7. Number of records examined.
+8. Average execution time.
+9. Range query performance.
+10. Estimated disk block or page reads.
 
-Example summary format:
+Example results format:
 
 | Metric | B-Tree | Linear Scan |
 |---|---:|---:|
-| Exact lookup average | _TBD_ | _TBD_ |
-| Range query average | _TBD_ | _TBD_ |
-| Nodes/records examined | _TBD_ | _TBD_ |
+| Exact lookup average | TBD | TBD |
+| Range query average | TBD | TBD |
+| Comparisons | TBD | TBD |
+| Nodes/records examined | TBD | TBD |
+
+Actual benchmark results will be added after backend integration and testing.
+
+---
+
+## Development Status
+
+The project is being developed in separate frontend and backend stages.
+
+### Frontend
+
+- [x] React and Vite application setup.
+- [x] Main application pages.
+- [x] Algorithm selection interface.
+- [x] Operations selection interface.
+- [x] Search and insertion interfaces.
+- [x] B-Tree visualization interface.
+- [x] Performance comparison interface.
+- [x] API service structure prepared.
+- [ ] Browser-based testing and final UI verification.
+- [ ] Integration with the Python backend.
+
+### Backend
+
+- [ ] REST API implementation.
+- [ ] Employee dataset integration.
+- [ ] B-Tree construction and operations.
+- [ ] Linear Scan integration.
+- [ ] Dynamic insertion.
+- [ ] Actual performance measurements.
+- [ ] Backend testing.
+
+### Final Integration
+
+- [ ] Connect frontend to backend.
+- [ ] Replace placeholder data with actual results.
+- [ ] Verify all operations.
+- [ ] Complete end-to-end testing.
+
+---
 
 ## Deliverables
 
-- B-Tree implementation with insertion and search support.
-- Workbook loading and record parsing.
-- Exact lookup, range scan, and filtering operations.
-- Dynamic insertion demonstration.
-- Visualization or text display of the B-Tree.
-- Benchmark script and reproducible results.
-- Written analysis of indexing and disk-I/O behavior.
+The planned final deliverables include:
+
+- Python B-Tree implementation.
+- Linear Scan implementation.
+- Employee dataset loader.
+- Exact key lookup.
+- Range search.
+- Multi-condition search.
+- Dynamic insertion.
+- Interactive B-Tree visualization.
+- React-based web application.
+- REST API integration.
+- Performance comparison and benchmark results.
+- Written project analysis.
+
+---
 
 ## References and Resources
 
-- [`DW Project Fall 2026 2027.pdf`](assets/DW%20Project%20Fall%202026%202027.pdf) - Project statement and assignment requirements.
-- [`BTree_Indexing_Employee_Dataset-v2 (1).xlsx`](assets/BTree_Indexing_Employee_Dataset-v2%20(1).xlsx) - Employee dataset and workbook analysis sheets.
+- `assets/DW Project Fall 2026 2027.pdf` — Official course project requirements.
+- `assets/BTree_Indexing_Employee_Dataset-v2 (1).xlsx` — Employee dataset and workbook analysis sheets.
+
+---
