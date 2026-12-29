@@ -15,7 +15,7 @@ SHEET = "Employee_Dataset"
 def load_employees():
     data = pd.read_excel(FILE, sheet_name=SHEET, header=None)
     # find the header row
-    header = next(i for i, row in data.iterrows() if "Employee_ID" in row.values)
+    header = int(next(i for i, row in data.iterrows() if "Employee_ID" in row.values)))
     data.columns = data.iloc[header]
     data = data.iloc[header + 1:].copy()
     data["Employee_ID"] = pd.to_numeric(data["Employee_ID"], errors="coerce")
