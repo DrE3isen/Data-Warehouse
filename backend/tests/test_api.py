@@ -37,6 +37,12 @@ def test_load_and_balance(client):
 
 def test_searches_agree_with_dataset(client):
     ids = sorted(r["Employee_ID"] for r in store.records)
+    first_id = store.records[0]["Employee_ID"]
+    first = client.get("/api/linear/exact", params={"id": first_id}).json()
+    assert first["total"] == 1
+    assert [r["id"] for r in first["records"]] == [first_id]
+    assert first["stats"]["comparisons"] == first["stats"]["nodesVisited"] == 1
+
     for algo in ("linear", "btree"):
         one = client.get(f"/api/{algo}/exact", params={"id": ids[7]}).json()
         assert [r["id"] for r in one["records"]] == [ids[7]] and one["stats"]["comparisons"] > 0

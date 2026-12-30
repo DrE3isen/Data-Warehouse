@@ -66,10 +66,7 @@ class Store:
         elif algo == "linear":
             method = "linear scan"
             if op == "exact":
-                found, ms = timed(lambda: linear_search(self.records, id))
-                probe = Probe(id)
-                linear_search(self.records, probe)
-                comparisons = probe.count
+                (found, comparisons, examined), ms = timed(lambda: linear_search(self.records, id))
             else:
                 found, ms = timed(lambda: linear_range(self.records, low, high))
                 a, b = Probe(low), Probe(high)

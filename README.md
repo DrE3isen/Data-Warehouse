@@ -373,27 +373,30 @@ npm run preview
 
 ## Backend Integration
 
-The frontend and backend are intended to communicate through REST API endpoints.
+The Python API is implemented in `backend/app/main.py`, and the vanilla frontend in
+`frontend-vanilla/` calls it through `frontend-vanilla/js/api.js`. Search results,
+tree visualization, dataset details, inserts, and benchmarks use the live backend.
 
-The frontend includes an API service layer at:
+### Run the Backend
 
-`src/services/api.js`
+From the project root, start the API in a terminal:
 
-This file defines the expected API integration points for the future Python backend.
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
 
-The backend integration will provide actual execution of:
+### Run the Vanilla Frontend
 
-- Linear Scan searches.
-- B-Tree exact lookups.
-- B-Tree range searches.
-- Multi-condition filtering.
-- Dynamic insertion.
-- B-Tree structure retrieval.
-- Performance benchmarking.
+In a second terminal, start the static server:
 
-The existing Python algorithms should be reused rather than independently reimplemented in the frontend.
+```powershell
+Set-Location frontend-vanilla
+..\.venv\Scripts\python.exe serve.py
+```
 
-**Current limitation:** The frontend currently uses sample or placeholder data for operations, tree visualization, and performance results. These values must not be interpreted as actual algorithm execution or benchmark measurements.
+Open `http://localhost:5173`. The API address is configured in
+`frontend-vanilla/js/config.js` as `http://127.0.0.1:8000/api`. The React app in
+`frontend/` is separate and is not changed by these instructions.
 
 ---
 
@@ -444,21 +447,26 @@ The project is being developed in separate frontend and backend stages.
 - [ ] Browser-based testing and final UI verification.
 - [ ] Integration with the Python backend.
 
+### Vanilla Frontend
+
+- [x] Search, insertion, tree visualization, and benchmark requests use the Python API.
+- [x] Dataset information displays live workbook and B-Tree details.
+
 ### Backend
 
-- [ ] REST API implementation.
-- [ ] Employee dataset integration.
-- [ ] B-Tree construction and operations.
-- [ ] Linear Scan integration.
-- [ ] Dynamic insertion.
-- [ ] Actual performance measurements.
-- [ ] Backend testing.
+- [x] REST API implementation.
+- [x] Employee dataset integration.
+- [x] B-Tree construction and operations.
+- [x] Linear Scan integration.
+- [x] Dynamic insertion.
+- [x] Actual performance measurements.
+- [x] Backend testing.
 
 ### Final Integration
 
-- [ ] Connect frontend to backend.
-- [ ] Replace placeholder data with actual results.
-- [ ] Verify all operations.
+- [x] Connect the vanilla frontend to the backend.
+- [x] Show actual API results for connected vanilla frontend operations.
+- [x] Verify backend endpoints.
 - [ ] Complete end-to-end testing.
 
 ---
