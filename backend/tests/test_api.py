@@ -35,6 +35,14 @@ def test_load_and_balance(client):
     check_balanced(store.tree)
 
 
+def test_serves_frontend_and_api_metadata(client):
+    frontend = client.get("/")
+    assert frontend.status_code == 200
+    assert "text/html" in frontend.headers["content-type"]
+    assert "<html" in frontend.text.lower()
+    assert client.get("/api").json()["health"] == "/api/dataset/info"
+
+
 def test_searches_agree_with_dataset(client):
     ids = sorted(r["Employee_ID"] for r in store.records)
     first_id = store.records[0]["Employee_ID"]

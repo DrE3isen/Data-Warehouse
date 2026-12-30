@@ -398,6 +398,19 @@ Open `http://localhost:5173`. The API address is configured in
 `frontend-vanilla/js/config.js` as `http://127.0.0.1:8000/api`. The React app in
 `frontend/` is separate and is not changed by these instructions.
 
+### Deploy on Render
+
+The FastAPI service also serves `frontend-vanilla/`, so the deployed app uses one
+Render web service and one URL. Push the project to GitHub with
+`assets/BTree_Indexing_Employee_Dataset-v2 (1).xlsx` included in the repository,
+then create a **Web Service** on Render for that repository and set:
+
+- **Build Command:** `pip install -r backend/requirements.txt`
+- **Start Command:** `uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT`
+
+The app opens at the Render service URL. API documentation is available at
+`/docs`; the dataset health endpoint is `/api/dataset/info`.
+
 ---
 
 ## Performance Evaluation

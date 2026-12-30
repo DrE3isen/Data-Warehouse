@@ -1,8 +1,10 @@
 from contextlib import asynccontextmanager
+import mimetypes
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from .config import ORIGINS, FIELDS, DATASET
+from fastapi.staticfiles import StaticFiles
+from .config import ORIGINS, FIELDS, DATASET, ROOT
 from .schemas import Employee, SearchResponse
 from .services.dataset import load, to_api
 from .services.index import store
@@ -19,7 +21,7 @@ app = FastAPI(title="B-Tree Indexing API", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["*"], allow_headers=["*"])
 
 
-@app.get("/")
+@app.get("/api")
 def root():
     return {
         "name": "B-Tree Indexing API",
@@ -123,3 +125,7 @@ def search(algo: Literal["linear", "btree"], op: Literal["exact", "range", "mult
     return {"records": [to_api(x) for x in r["found"][:limit]], "total": len(r["found"]),
             "stats": {"timeMs": r["ms"], "comparisons": r["comparisons"], "nodesVisited": r["examined"]},
             "path": r["path"][:200], "query": query, "method": r["method"], "note": r["note"]}
+
+
+mimetypes.add_type("text/javascript", ".js")
+app.mount("/", StaticFiles(directory=ROOT / "frontend-vanilla", html=True), name="frontend")
