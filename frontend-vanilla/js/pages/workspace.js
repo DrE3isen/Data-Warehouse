@@ -43,7 +43,13 @@ function searchView(view, algo, op) {
     const sample = result === null
     const rows = sample ? SAMPLE_EMPLOYEES : result?.records || []
     const stats = [['Time (ms)', 'timeMs'], ['Comparisons', 'comparisons'], [algo === 'btree' ? 'Nodes visited' : 'Records examined', 'nodesVisited']]
-    wrap.insertAdjacentHTML('beforeend', `${error ? notice(esc(error)) : ''}${sample ? notice('Backend not connected. The rows below are fixed sample data that show the layout. They are not the result of your search.') : ''}<section class="card"><h2 class="mb-2 text-lg">Results</h2>${result ? `<p class="mb-2 text-sm text-muted">${result.total} matching, showing ${rows.length} · ${esc(result.method)}${result.note ? `. ${esc(result.note)}` : ''}</p>` : ''}${rows.length ? table(COLUMNS, rows) : `<p>${result ? 'No matching employees.' : 'Run a search to see records here.'}</p>`}</section><section class="card"><h2 class="mb-3 text-lg">Execution statistics</h2><dl class="grid grid-cols-3 gap-3">${stats.map(([l, k]) => `<div><dt class="text-sm text-muted">${l}</dt><dd class="text-2xl">${result?.stats?.[k] ?? '—'}</dd></div>`).join('')}</dl>${result?.path?.length ? `<ol class="mt-3 max-h-64 space-y-1 overflow-auto text-sm">${result.path.map((n, i) => `<li>Node ${i + 1}${n.level ? ` (level ${n.level})` : n.leaf ? ' (leaf)' : ''}: [${n.keys.join(', ')}]</li>`).join('')}</ol>` : ''}</section>`)
+    const formatStat = (key, value) => {
+      if (value == null) return '—'
+      const number = Number(value)
+      if (!Number.isFinite(number)) return String(value)
+      return key === 'timeMs' ? number.toFixed(2) : number.toLocaleString()
+    }
+    wrap.insertAdjacentHTML('beforeend', `${error ? notice(esc(error)) : ''}${sample ? notice('Backend not connected. The rows below are fixed sample data that show the layout. They are not the result of your search.') : ''}<section class="card execution-stats-card"><h2 class="mb-3 text-lg">Execution statistics</h2><dl class="execution-stats-grid">${stats.map(([l, k]) => `<div class="execution-stat"><dt class="execution-stat-label">${l}</dt><dd class="execution-stat-value">${esc(formatStat(k, result?.stats?.[k]))}</dd></div>`).join('')}</dl>${result?.path?.length ? `<ol class="mt-3 max-h-64 space-y-1 overflow-auto text-sm">${result.path.map((n, i) => `<li>Node ${i + 1}${n.level ? ` (level ${n.level})` : n.leaf ? ' (leaf)' : ''}: [${n.keys.join(', ')}]</li>`).join('')}</ol>` : ''}</section>`)
   }
   const reset = () => { version++; result = undefined; error = ''; show() }
   const fill = (values) => { $$('input,select', form).forEach((el) => { el.value = values[el.name] || '' }); reset() }

@@ -1,0 +1,28 @@
+.execution-stats-card {
+  overflow: hidden;
+}
+
+.execution-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.execution-stat {
+  min-width: 0;
+}
+
+.execution-stat-label {
+  font-size: 0.85rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.execution-stat-value {
+  margin: 6px 0 0;
+  font-size: clamp(1.1rem, 4.5vw, 1.75rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
