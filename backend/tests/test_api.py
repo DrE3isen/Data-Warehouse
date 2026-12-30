@@ -43,6 +43,31 @@ def test_serves_frontend_and_api_metadata(client):
     assert client.get("/api").json()["health"] == "/api/dataset/info"
 
 
+def test_examples_use_real_dataset_records(client):
+    examples = client.get("/api/dataset/examples").json()
+    records = store.records[:-store.inserted] if store.inserted else store.records
+    employee_ids = {record["Employee_ID"] for record in records}
+
+    assert examples["exact"]["id"] in employee_ids
+    assert examples["range"]["min"] in employee_ids
+    assert examples["range"]["max"] in employee_ids
+    assert any(
+        record["Nationality"] == examples["multi"]["nationality"]
+        and record["Gender"] == examples["multi"]["gender"]
+        and record["Department"] == examples["multi"]["department"]
+        for record in records
+    )
+    insert = examples["insert"]
+    assert insert["id"] > max(record["Employee_ID"] for record in store.records)
+    assert any(
+        record["Full_Name"] == insert["name"]
+        and record["Department"] == insert["department"]
+        and record["Nationality"] == insert["nationality"]
+        and record["Gender"] == insert["gender"]
+        for record in records
+    )
+
+
 def test_searches_agree_with_dataset(client):
     ids = sorted(r["Employee_ID"] for r in store.records)
     first_id = store.records[0]["Employee_ID"]

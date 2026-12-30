@@ -376,6 +376,8 @@ npm run preview
 The Python API is implemented in `backend/app/main.py`, and the vanilla frontend in
 `frontend-vanilla/` calls it through `frontend-vanilla/js/api.js`. Search results,
 tree visualization, dataset details, inserts, and benchmarks use the live backend.
+The "Fill assignment example" buttons get their search criteria and insertion
+fields from real workbook records; the insertion example uses the next unused ID.
 
 ### Run the Backend
 

@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 from .config import ORIGINS, FIELDS, DATASET, ROOT
 from .schemas import Employee, SearchResponse
 from .services.dataset import load, to_api
@@ -36,6 +37,48 @@ def info():
     return {"file": DATASET.name, "count": len(ids), "minId": min(ids), "maxId": max(ids),
             "skippedRows": store.skipped, "insertedThisSession": store.inserted,
             "order": store.tree.order, "height": store.height(), "buildMs": store.build_ms}
+
+
+@app.get("/api/dataset/examples")
+def examples():
+    with store.lock:
+        records = store.records[:-store.inserted] if store.inserted else store.records
+        ordered = sorted(records, key=lambda record: record["Employee_ID"])
+        if not ordered:
+            raise HTTPException(503, "No employee records are available for examples")
+
+        middle = len(ordered) // 2
+        range_records = ordered[max(0, middle - 2):max(0, middle - 2) + 5]
+        criteria = next((record for record in ordered if all(
+            record[field] for field in ("Nationality", "Gender", "Department")
+        )), None)
+        if criteria is None:
+            raise HTTPException(503, "No employee has complete search criteria")
+
+        insert_example = None
+        for record in ordered:
+            try:
+                insert_example = Employee.model_validate(to_api(record)).model_dump(mode="json")
+                break
+            except ValidationError:
+                continue
+        if insert_example is None:
+            raise HTTPException(503, "No complete employee record is available for an insertion example")
+        insert_example["id"] = max(record["Employee_ID"] for record in store.records) + 1
+
+        return {
+            "exact": {"id": ordered[middle]["Employee_ID"]},
+            "range": {
+                "min": range_records[0]["Employee_ID"],
+                "max": range_records[-1]["Employee_ID"],
+            },
+            "multi": {
+                "nationality": criteria["Nationality"],
+                "gender": criteria["Gender"],
+                "department": criteria["Department"],
+            },
+            "insert": insert_example,
+        }
 
 
 @app.get("/api/dataset/stats")

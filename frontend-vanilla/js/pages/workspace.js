@@ -24,8 +24,6 @@ async function loadOptions(root) {
   }
 }
 
-const EXAMPLES = { exact: { id: '115' }, range: { min: '112', max: '116' }, multi: { nationality: 'Jordanian', gender: 'M', department: 'HR' } }
-
 function searchView(view, algo, op) {
   const num = { type: 'number', min: 1, required: '' }
   const inputs = {
@@ -55,7 +53,24 @@ function searchView(view, algo, op) {
   const fill = (values) => { $$('input,select', form).forEach((el) => { el.value = values[el.name] || '' }); reset() }
 
   form.addEventListener('input', reset)
-  $('[data-example]', form).addEventListener('click', () => fill(EXAMPLES[op]))
+  const exampleButton = $('[data-example]', form)
+  exampleButton.addEventListener('click', async () => {
+    exampleButton.disabled = true
+    try {
+      const examples = await api.examples()
+      if (!examples?.[op]) {
+        error = 'Connect the backend to fill an example from the workbook.'
+        show()
+      } else {
+        fill(examples[op])
+      }
+    } catch (err) {
+      error = err.message
+      show()
+    } finally {
+      exampleButton.disabled = false
+    }
+  })
   $('[data-clear]', form).addEventListener('click', () => fill({}))
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
@@ -78,10 +93,28 @@ function insertView(view) {
   const form = $('form', view)
   const values = () => Object.fromEntries(COLUMNS.map(([k]) => [k, form.elements.namedItem(k).value]))
   const clearMessage = () => $('[data-message]', form)?.remove()
+  const showMessage = (message) => {
+    clearMessage()
+    form.insertAdjacentHTML('beforeend', `<div data-message class="sm:col-span-2">${notice(message)}</div>`)
+  }
 
   form.addEventListener('input', clearMessage)
-  $('[data-example]', form).addEventListener('click', () => {
-    Object.entries({ id: '120', name: 'Tareq', department: 'Engineering', nationality: 'Jordanian', gender: 'M' }).forEach(([k, v]) => { form.elements.namedItem(k).value = v })
+  const exampleButton = $('[data-example]', form)
+  exampleButton.addEventListener('click', async () => {
+    exampleButton.disabled = true
+    clearMessage()
+    try {
+      const examples = await api.examples()
+      if (!examples?.insert) {
+        showMessage('Connect the backend to fill an example from the workbook.')
+      } else {
+        Object.entries(examples.insert).forEach(([k, v]) => { form.elements.namedItem(k).value = v })
+      }
+    } catch (err) {
+      showMessage(esc(err.message))
+    } finally {
+      exampleButton.disabled = false
+    }
   })
   form.addEventListener('submit', (e) => {
     e.preventDefault()

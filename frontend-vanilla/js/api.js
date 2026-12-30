@@ -16,5 +16,6 @@ export const api = {
   tree: (params = {}) => request(`/tree?${new URLSearchParams(params)}`),
   stats: () => request('/dataset/stats'),
   info: () => request('/dataset/info'),
+  examples: () => request('/dataset/examples'),
   compare: (type, params = {}) => request(`/compare?${new URLSearchParams({ type, ...params })}`),
 }
