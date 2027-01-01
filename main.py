@@ -15,11 +15,11 @@ SHEET = "Employee_Dataset"
 def load_employees():
     data = pd.read_excel(FILE, sheet_name=SHEET, header=None)
     # find the header row
-    header = int(next(i for i, row in data.iterrows() if "Employee_ID" in row.values)))
+    header = int(next(i for i, row in data.iterrows() if "Employee_ID" in row.values))
     data.columns = data.iloc[header]
     data = data.iloc[header + 1:].copy()
     data["Employee_ID"] = pd.to_numeric(data["Employee_ID"], errors="coerce")
-    data = data.dropna(subset=["Employee_ID"]).fillna("")
+    data = data.dropna(subset=["Employee_ID", "Full_Name"]).fillna("")
     data["Employee_ID"] = data["Employee_ID"].astype(int)
     for col in ["Department", "Nationality", "Gender"]:
         data[col] = data[col].astype(str).str.strip()

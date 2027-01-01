@@ -26,6 +26,8 @@ def load():
     for row in raw.iloc[header + 1:].itertuples(index=False):
         record = {n: clean(v) for n, v in zip(names, row) if n != "nan"}
         try:
+            if not record.get("Full_Name"):
+                raise ValueError
             number = float(record["Employee_ID"])
             if not number.is_integer() or number <= 0:
                 raise ValueError

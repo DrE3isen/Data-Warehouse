@@ -48,6 +48,8 @@ function searchView(view, algo, op) {
       return key === 'timeMs' ? number.toFixed(7) : number.toLocaleString()
     }
     wrap.insertAdjacentHTML('beforeend', `${error ? notice(esc(error)) : ''}${sample ? notice('Backend not connected. The rows below are fixed sample data that show the layout. They are not the result of your search.') : ''}<section class="card execution-stats-card"><h2 class="mb-3 text-lg">Execution statistics</h2><dl class="execution-stats-grid">${stats.map(([l, k]) => `<div class="execution-stat"><dt class="execution-stat-label">${l}</dt><dd class="execution-stat-value">${esc(formatStat(k, result?.stats?.[k]))}</dd></div>`).join('')}</dl>${result?.path?.length ? `<ol class="mt-3 max-h-64 space-y-1 overflow-auto text-sm">${result.path.map((n, i) => `<li>Node ${i + 1}${n.level ? ` (level ${n.level})` : n.leaf ? ' (leaf)' : ''}: [${n.keys.join(', ')}]</li>`).join('')}</ol>` : ''}</section>`)
+    if (result || sample) wrap.insertAdjacentHTML('beforeend',
+      `<section class="card">${result ? `<p class="mb-3">Showing ${rows.length} of ${result.total} records</p>` : ''}${table(COLUMNS, rows)}</section>`)
   }
   const reset = () => { version++; result = undefined; error = ''; show() }
   const fill = (values) => { $$('input,select', form).forEach((el) => { el.value = values[el.name] || '' }); reset() }

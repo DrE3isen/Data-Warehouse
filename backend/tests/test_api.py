@@ -30,6 +30,8 @@ def check_balanced(tree):
 
 def test_load_and_balance(client):
     ids = sorted(r["Employee_ID"] for r in store.records)
+    assert len(ids) == 50_000
+    assert all(record.get("Full_Name") for record in store.records)
     assert client.get("/api/dataset/info").json()["count"] == len(ids)
     assert [r["Employee_ID"] for r in store.all_from_tree()] == ids
     check_balanced(store.tree)
