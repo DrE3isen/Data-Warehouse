@@ -127,28 +127,23 @@ class BTree:
 
         return [], visited
 
+    def _range(self, node, low, high, results):
+        i = self.find_position(node, low)
+
+        if not node.leaf:
+            self._range(node.children[i], low, high, results)
+
+        while i < len(node.keys) and node.keys[i] <= high:
+            results.append(node.values[i])
+            i += 1
+
+            if not node.leaf:
+                self._range(node.children[i], low, high, results)
+
     # Return employees within a range
     def range_search(self, low, high):
         results = []
-
-        def traverse(node):
-            i = 0
-
-            while i < len(node.keys):
-
-                if not node.leaf:
-                    traverse(node.children[i])
-
-                if low <= node.keys[i] <= high:
-                    results.append(node.values[i])
-
-                i += 1
-
-            if not node.leaf:
-                traverse(node.children[i])
-
-        traverse(self.root)
-
+        self._range(self.root, low, high, results)
         return results
 
     # Display the B-Tree

@@ -87,6 +87,18 @@ def test_searches_agree_with_dataset(client):
         assert client.get(f"/api/{algo}/multi", params=params).json()["total"] == expected
 
 
+def test_btree_range_search_prunes_and_reports_visited_nodes(client):
+    ids = sorted(r["Employee_ID"] for r in store.records)
+    start = len(ids) // 2
+    low, high = ids[start], ids[start + 6]
+
+    response = client.get("/api/btree/range", params={"min": low, "max": high}).json()
+
+    assert [record["id"] for record in response["records"]] == ids[start:start + 7]
+    assert 0 < response["stats"]["nodesVisited"] < len(ids)
+    assert response["stats"]["comparisons"] < len(ids)
+
+
 def test_insert_duplicate_and_validation(client):
     body = {"id": 120, "name": "Tareq", "department": "Engineering", "nationality": "Jordanian",
             "gender": "M", "hireDate": "2026-12-29", "salary": 1, "score": 1}   # test values
