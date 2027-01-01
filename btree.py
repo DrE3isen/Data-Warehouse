@@ -1,86 +1,163 @@
-from bisect import bisect_left
-
 
 class Node:
-    def __init__(self, leaf=True):
-        self.keys = []       # Employee IDs (sorted)
-        self.values = []     # values[i] = list of records having keys[i]
+    def __init__(self):
+        self.keys = []
+        self.values = []
         self.children = []
-        self.leaf = leaf
+        self.leaf = True
 
 
 class BTree:
     def __init__(self, order=3):
-        self.order = order          # max children
+        self.order = order
         self.max_keys = order - 1
         self.root = Node()
 
-    # ---------- Insertion ----------
+    # Find the correct position for a key
+    def find_position(self, node, key):
+        i = 0
+
+        while i < len(node.keys) and node.keys[i] < key:
+            i += 1
+
+        return i
+
+    # Check if a node has too many keys
+    def is_full(self, node):
+        return len(node.keys) > self.max_keys
+
+    # Split an overflowing node
+    def split(self, node):
+        mid = len(node.keys) // 2
+
+        middle_key = node.keys[mid]
+        middle_value = node.values[mid]
+
+        right = Node()
+        right.leaf = node.leaf
+
+        right.keys = node.keys[mid + 1:]
+        right.values = node.values[mid + 1:]
+
+        if not node.leaf:
+            right.children = node.children[mid + 1:]
+            node.children = node.children[:mid + 1]
+
+        node.keys = node.keys[:mid]
+        node.values = node.values[:mid]
+
+        return middle_key, middle_value, right
+
+    # Insert into a node recursively
+    def _insert(self, node, key, record):
+
+        i = self.find_position(node, key)
+
+        # If this is a leaf, insert directly
+        if node.leaf:
+            node.keys.insert(i, key)
+            node.values.insert(i, record)
+
+        else:
+            # Continue to the correct child
+            promoted = self._insert(node.children[i], key, record)
+
+            # If the child was split
+            if promoted is not None:
+                middle_key, middle_value, right = promoted
+
+                node.keys.insert(i, middle_key)
+                node.values.insert(i, middle_value)
+                node.children.insert(i + 1, right)
+
+        # Split this node if it overflowed
+        if self.is_full(node):
+            return self.split(node)
+
+        return None
+
+    # Insert a new employee
     def insert(self, key, record):
-        self._insert(self.root, key, record)
-        if len(self.root.keys) > self.max_keys:     # root overflow: tree grows
-            new_root = Node(leaf=False)
+
+        # Prevent duplicate Employee IDs
+        found, visited = self.search(key)
+
+        if found:
+            print("ID already exists!")
+            return
+
+        promoted = self._insert(self.root, key, record)
+
+        # If the root was split, create a new root
+        if promoted is not None:
+            middle_key, middle_value, right = promoted
+
+            new_root = Node()
+            new_root.leaf = False
+
+            new_root.keys.append(middle_key)
+            new_root.values.append(middle_value)
+
             new_root.children.append(self.root)
-            self._split(new_root, 0)
+            new_root.children.append(right)
+
             self.root = new_root
 
-    def _insert(self, node, key, record):
-        i = bisect_left(node.keys, key)             # position of key in node
-        if i < len(node.keys) and node.keys[i] == key:
-            node.values[i].append(record)           # duplicate ID
-        elif node.leaf:
-            node.keys.insert(i, key)
-            node.values.insert(i, [record])
-        else:
-            self._insert(node.children[i], key, record)
-            if len(node.children[i].keys) > self.max_keys:
-                self._split(node, i)
-
-    def _split(self, parent, i):
-        left = parent.children[i]
-        right = Node(left.leaf)
-        mid = len(left.keys) // 2
-
-        # middle key moves up to the parent
-        parent.keys.insert(i, left.keys[mid])
-        parent.values.insert(i, left.values[mid])
-        parent.children.insert(i + 1, right)
-
-        right.keys, left.keys = left.keys[mid + 1:], left.keys[:mid]
-        right.values, left.values = left.values[mid + 1:], left.values[:mid]
-        right.children, left.children = left.children[mid + 1:], left.children[:mid + 1]
-
-    # ---------- Query 1: exact search ----------
+    # Search for an employee by ID
     def search(self, key):
-        node, level, visited = self.root, 1, []
-        while True:
-            visited.append((level, node.keys))
-            i = bisect_left(node.keys, key)
-            if i < len(node.keys) and node.keys[i] == key:
-                return node.values[i], visited
-            if node.leaf:
-                return [], visited
-            node, level = node.children[i], level + 1
+        visited = []
+        node = self.root
+        level = 0
 
-    # ---------- Query 2: range search (in-order) ----------
+        while node is not None:
+            visited.append((level, node.keys.copy()))
+
+            i = self.find_position(node, key)
+
+            # Key found
+            if i < len(node.keys) and node.keys[i] == key:
+                return [node.values[i]], visited
+
+            # Stop if this is a leaf
+            if node.leaf:
+                break
+
+            node = node.children[i]
+            level += 1
+
+        return [], visited
+
+    # Return employees within a range
     def range_search(self, low, high):
         results = []
-        self._range(self.root, low, high, results)
+
+        def traverse(node):
+            i = 0
+
+            while i < len(node.keys):
+
+                if not node.leaf:
+                    traverse(node.children[i])
+
+                if low <= node.keys[i] <= high:
+                    results.append(node.values[i])
+
+                i += 1
+
+            if not node.leaf:
+                traverse(node.children[i])
+
+        traverse(self.root)
+
         return results
 
-    def _range(self, node, low, high, results):
-        i = bisect_left(node.keys, low)             # skip keys smaller than low
-        while i < len(node.keys) and node.keys[i] <= high:
-            if not node.leaf:
-                self._range(node.children[i], low, high, results)
-            results.extend(node.values[i])
-            i += 1
-        if not node.leaf:
-            self._range(node.children[i], low, high, results)
+    # Display the B-Tree
+    def print_tree(self):
+        def display(node, level):
+            print("  " * level + str(node.keys))
 
-    # ---------- Display ----------
-    def print_tree(self, node=None, level=1):
-        node = node or self.root
-        print("    " * (level - 1) + f"Level {level}: {node.keys}")
-        for child in node.children:
-            self.print_tree(child, level + 1)
+            for child in node.children:
+                display(child, level + 1)
+
+        print("\nB-Tree:")
+        display(self.root, 0)
